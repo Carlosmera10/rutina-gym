@@ -99,6 +99,7 @@ main{max-width:640px;margin:0 auto;padding:20px 16px 64px;padding-bottom:max(64p
 .tagline{margin:0 0 14px;color:var(--muted);font-size:15px}
 .card h3{margin:18px 0 8px;font-size:15px;font-weight:800;font-variation-settings:"wdth" 75;letter-spacing:.2px}
 .card h3:first-of-type{margin-top:0}
+.bench-link{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:10px 16px;min-height:44px;border-radius:999px;background:var(--chalk);color:var(--floor);font-weight:700;font-size:15px;text-decoration:none}
 .how{margin:0;padding-left:22px}
 .how li{margin:0 0 8px;padding-left:4px}
 .how li::marker{font-weight:800;color:var(--muted)}
@@ -273,6 +274,16 @@ function legend(d){
     <li><span class="dot I" aria-hidden="true"></span>+ Importantes: ${esc(d.time.I)}</li>
     <li><span class="dot P" aria-hidden="true"></span>+ Prescindibles: ${esc(d.time.P)}</li></ul>`;
 }
+// Ejercicios con banco regulable: abren la app Nivel con el ángulo objetivo
+const BENCH = {
+  "curl-biceps": {name: "Curl inclinado con mancuernas", min: 45, max: 60},
+  "y-raise": {name: "Y-raise con apoyo en pecho", min: 30, max: 45}
+};
+function benchLink(id){
+  const b = BENCH[id]; if (!b) return "";
+  const q = new URLSearchParams({ej: b.name, min: b.min, max: b.max});
+  return `<a class="bench-link" href="../nivel/?${q}">📐 Medir el banco · ${b.min}–${b.max}°</a>`;
+}
 function renderDay(k){
   const d = DAYS[k];
   const root = document.documentElement.style;
@@ -291,6 +302,7 @@ function renderDay(k){
       <summary>${head}</summary>
       <div class="card">
         <p class="tagline">${esc(e.title)}</p>
+        ${benchLink(id)}
         <h3>Cómo hacerlo</h3>
         <ol class="how">${e.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
         <h3>Evita lesiones</h3>
