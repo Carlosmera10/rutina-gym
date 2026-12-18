@@ -289,11 +289,11 @@ def browser_checks():
         INJECTED = "window.__pwned !== undefined || ({}).polluted !== undefined || document.querySelectorAll('img,iframe,object,embed,script:not([type])').length !== 1 || [...document.querySelectorAll('svg')].some(s => !s.classList.contains('chev'))"
         bad = []
         for pl in payloads:
-            page.goto(app + pl); page.reload(); page.wait_for_selector("#plates .plate")     # carga completa con la dirección maliciosa
-            page.wait_for_timeout(150)
-            if page.evaluate(INJECTED): bad.append("al abrir " + pl)
-            page.evaluate("h => { location.hash = h; }", pl[1:]); page.wait_for_timeout(150)    # y cambiando la dirección con la app abierta
-            if page.evaluate(INJECTED): bad.append("al cambiar a " + pl)
+            page.goto(base + "/plant.html"); page.goto(app + pl); page.wait_for_timeout(400)   # carga completa con la dirección maliciosa
+            if page.evaluate(INJECTED): bad.append("se ejecuta o inserta al abrir " + pl)
+            if page.locator("#plates .plate").count() != 5: bad.append("la app no arranca con " + pl); continue
+            page.evaluate("h => { location.hash = h; }", pl[1:]); page.wait_for_timeout(200)    # y cambiando la dirección con la app abierta
+            if page.evaluate(INJECTED): bad.append("se ejecuta o inserta al cambiar a " + pl)
         check(not bad, f"direcciones (#…) maliciosas: no se ejecuta ni se inserta nada {bad[:2]}")
         page.evaluate("""() => { localStorage.setItem('tecnica-gym:pestana', '<img src=x onerror=window.__pwned=6>');
             localStorage.setItem('tecnica-gym:tema', '"><svg onload=window.__pwned=7>');
@@ -364,6 +364,9 @@ def browser_checks():
 
 if __name__ == "__main__":
     static_checks()
-    browser_checks()
+    try:
+        browser_checks()
+    except Exception as e:   # una parte se cuelga: se apunta como fallo en vez de cortar sin explicación
+        check(False, f"la prueba en el navegador se interrumpió: {type(e).__name__}: {str(e).splitlines()[0][:200]}")
     print("\n" + ("TODO CORRECTO" if not failures else f"{len(failures)} FALLOS:\n- " + "\n- ".join(failures)))
     sys.exit(1 if failures else 0)

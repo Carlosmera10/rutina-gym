@@ -79,7 +79,10 @@ MUTANTES = [
 
 def main():
     malos = []
+    solo = os.environ.get("MUTANTE", "")          # MUTANTE="XSS" prueba solo los que contengan ese texto
     for nombre, romper, esperado in MUTANTES:
+        if solo and solo not in nombre:
+            continue
         tmp = tempfile.mkdtemp()
         copia = os.path.join(tmp, "app")
         shutil.copytree(REPO, copia, symlinks=True, ignore=shutil.ignore_patterns("__pycache__", "node_modules"))
@@ -90,7 +93,7 @@ def main():
         print(("  DETECTADO  " if detectado else "  NO DETECTADO  ") + nombre + ("" if detectado else f"  (esperaba un FALLO con «{esperado}»)"))
         if not detectado:
             malos.append(nombre)
-            print(salida[-1500:])
+            print("\n".join(l for l in salida.splitlines() if "FALLO" in l or "Error" in l)[-3000:])
         shutil.rmtree(tmp, ignore_errors=True)
     print("\n" + ("La prueba detecta todas las correcciones deshechas." if not malos else f"{len(malos)} sin detectar: {malos}"))
     sys.exit(1 if malos else 0)
