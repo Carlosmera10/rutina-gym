@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- Política de seguridad: solo el código de esta página (por su huella SHA-256) y archivos propios.
+     Si cambias el código o el estilo de la página, ejecuta:  python3 herramientas/actualizar_csp.py -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FqnSkT7SpB10fNy7vUEPGzQqCln7MnM7B9Xvli8GonM='; style-src 'sha256-GaGMV4BcK9mkHTl2hNnGQK467QAIUSNloVXJHqVCTPk='; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types rutina-sw">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Técnica de los ejercicios</title>
 <meta name="description" content="Técnica, alternativas y orden de los ejercicios de mi rutina de gimnasio.">
@@ -10,10 +14,17 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* Tipografía Archivo (variable, licencia SIL OFL), copia local en fonts/: sin conexiones a Google Fonts */
+@font-face{font-family:"Archivo";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;
+  src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Archivo";font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;
+  src:url(fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Si la app está dentro de un marco de otra web, no se muestra (lo confirma el script) */
+html:not(.ok){display:none!important}
 :root{
   --floor:#F3F4F5; --deck:#FFFFFF; --line:#D9DDE1; --chalk:#16191C; --muted:#56606B;
   --p1:#D93A39; --p2:#2C66DB; --p3:#F2C230; --p4:#23885A; --p5:#FFFFFF;
@@ -137,6 +148,9 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 .foot{margin-top:40px;color:var(--muted);font-size:14px}
 .theme-btn{margin-top:10px;background:var(--deck);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
 
+.plain-row{display:grid;grid-template-columns:34px 1fr auto 18px;align-items:center;gap:12px;padding:14px 0;min-height:64px}
+.mt10{margin-top:10px} .mt12{margin-top:12px} .mt14{margin-top:14px}
+.prio-legend.stack{flex-direction:column;gap:8px;font-size:16px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -146,187 +160,11 @@ th{font-size:13px;color:var(--muted);font-weight:700}
 </header>
 <main id="main" tabindex="-1"></main>
 
-<script>
-const EX = {"abduccion": {"tag": "Día 1 · Ej. 6 (↔ 5, 7) · 2 × 15–20 reps · RIR 1", "title": "Abducción de cadera en máquina", "how": ["Siéntate al fondo con la espalda apoyada; inclinar un poco el tronco adelante implica más el glúteo.", "Abre las piernas en 1 s y aguanta 1 s en la apertura máxima.", "Cierra en 2–3 s sin dejar que las placas choquen.", "La pelvis no se mueve del asiento en toda la serie."], "avoid": ["No uses el tronco para impulsarte ni balancees las piernas.", "Rango cómodo: forzar la apertura con mucho peso carga la cadera, no el glúteo.", "Peso moderado y tensión constante en las 15–20 repeticiones."], "altLabel": "Si está ocupado", "alts": ["abducción en polea baja con tobillera", "pasos laterales con banda elástica", "abducción tumbado de lado"]}, "aduccion": {"tag": "Día 1 · Ej. 7 (↔ 5, 6) · 2 × 15–20 reps · RIR 1", "title": "Aducción de cadera en máquina", "how": ["Siéntate al fondo con la espalda apoyada y las almohadillas por la cara interna de las rodillas.", "Elige una apertura inicial en la que notes estiramiento sin tirón en la ingle.", "Junta las piernas en 1 s y aguanta 1 s con las almohadillas casi juntas.", "Abre en 2–3 s controlando, sin que las placas choquen."], "avoid": ["No fuerces la apertura: los aductores se lesionan sobre todo en estiramiento con carga.", "Pelvis quieta en el asiento; sin balanceos ni impulso.", "Si molesta la ingle, reduce la apertura inicial antes que el peso."], "altLabel": "Si está ocupado", "alts": ["aducción en polea baja con tobillera", "Copenhague corto (rodilla apoyada en banco)", "sentadilla sumo con mancuerna"]}, "curl-biceps": {"tag": "Día 2 · Ej. 7 (↔ 6, 8) · 2 × 10–12 reps · RIR 1 · Los alternas entre semanas", "title": "Curl inclinado con mancuernas o en polea por detrás", "how": ["Inclinado: banco a 45–60°, espalda apoyada y brazos colgando verticales, por detrás del tronco.", "En polea: de espaldas a la polea baja, un paso adelante, con el brazo ligeramente por detrás del cuerpo.", "Sube flexionando solo el codo, palma hacia arriba; aprieta 1 s.", "Baja en 2–3 s hasta estirar el brazo: el estiramiento es lo que hace eficaces estos dos curls."], "avoid": ["El hombro no se adelanta al subir: el codo se queda donde empezó.", "Peso moderado: en estiramiento, el tendón del bíceps trabaja más expuesto.", "Siempre después del jalón y del remo."], "altLabel": "Si está ocupado", "alts": ["el otro de los dos curls", "curl con mancuernas de pie", "curl con barra Z"]}, "curl-femoral": {"tag": "Día 1 · Ej. 1 (fijo) · Día 3 · Ej. 5 (↔ 6) · 10–15 reps · RIR 1", "title": "Curl femoral sentado", "how": ["Ajusta el respaldo para que la rodilla quede alineada con el eje de la máquina y el rodillo justo por encima del tobillo.", "Baja la almohadilla de los muslos hasta que te sujete bien e inclina un poco el tronco hacia delante: el isquio se estira más.", "Flexiona hasta el final del recorrido y aguanta 1 s.", "Vuelve en 2–3 s hasta estirar la pierna, sin soltar la tensión."], "avoid": ["No despegues la cadera del asiento ni arquees la lumbar para terminar la repetición.", "Sin golpes al final de la bajada: la rodilla no se bloquea de golpe.", "Si notas tirón detrás de la rodilla, revisa la alineación con el eje."], "altLabel": "Si está ocupado", "alts": ["curl femoral tumbado", "curl de pie en polea baja con tobillera (unilateral)", "curl femoral con fitball"]}, "dead-bug": {"tag": "Cardio + core · Ej. 2 (bloque 2–5) · 3 × 20 en total (10 por lado) · 45 s de descanso", "title": "Dead bug", "how": ["Boca arriba, brazos hacia el techo y caderas y rodillas a 90°.", "Pega la zona lumbar al suelo; una mano debajo te sirve para comprobarlo.", "Extiende a la vez brazo y pierna contrarios sin que la lumbar se despegue, expulsando el aire.", "Vuelve al centro y cambia de lado. Unos 3 s por repetición; las 20 son en total, 10 por lado."], "avoid": ["Si la lumbar se separa del suelo, no estires tanto la pierna.", "No aguantes la respiración.", "Es control, no fatiga: calidad antes que número de repeticiones."], "altLabel": "Alternativas", "alts": ["dead bug moviendo solo las piernas (más fácil)", "dead bug con banda elástica sujeta a un poste (más difícil)"]}, "ext-cuad": {"tag": "Día 1 · Ej. 5 (↔ 6, 7) · 3 × 12–15 reps · Fallo técnico", "title": "Extensión de cuádriceps", "how": ["Rodilla alineada con el eje de la máquina; el rodillo sobre el empeine, justo encima del tobillo.", "Espalda apoyada y manos en las asas para que la cadera no se levante.", "Extiende hasta casi bloquear y aguanta 1 s arriba.", "Baja en 2–3 s hasta unos 90° antes de la siguiente repetición."], "avoid": ["Sin impulso ni balanceo: si la cadera se levanta del asiento, sobra peso.", "Si molesta la rodilla, limita la bajada al rango sin dolor.", "Fallo técnico: paras cuando la técnica se rompe, no cuando el peso deja de moverse."], "altLabel": "Si está ocupado", "alts": ["extensión unilateral en polea con tobillera", "step-up a cajón con mancuernas", "split squat con mancuernas"]}, "face-pull": {"tag": "Día 2 · Ej. 10 (tras el 3) · Día 3 · Ej. 10 (tras el 7) · 2 × 15–20 reps · RIR 2", "title": "Face pull en polea con cuerda", "how": ["Polea a la altura de los ojos o un poco más alta; agarra la cuerda con los pulgares hacia ti.", "Da un paso atrás con el pecho alto y el abdomen firme.", "Tira hacia la frente separando las manos, con los codos por encima de las muñecas.", "Al final gira los antebrazos hacia arriba y aguanta 1 s."], "avoid": ["Peso ligero y nunca al fallo: el objetivo es activar, no agotar.", "No tires hacia el cuello ni con los codos bajos: se convierte en un remo.", "No te eches hacia atrás para compensar."], "altLabel": "Si está ocupado", "alts": ["face pull con banda elástica", "pull-apart con banda", "pájaros en pec deck inverso"]}, "hip-thrust": {"tag": "Día 1 · Ej. 3 (↔ 2) · Día 3 · Ej. 6 (↔ 5) · 10–12 reps · RIR 1", "title": "Hip thrust en máquina", "how": ["Escápulas apoyadas en el respaldo; la almohadilla o el cinturón de la máquina sobre la cadera.", "Pies a la anchura de las caderas, colocados para que la tibia quede vertical arriba.", "Barbilla recogida y mirada al frente; sube empujando con los talones hasta alinear hombros, cadera y rodillas.", "Aprieta el glúteo 1 s arriba y baja controlando."], "avoid": ["Sube con la cadera, no con la lumbar: arriba, costillas abajo y pelvis hacia atrás, sin arquear.", "¿Notas más el isquio? Acerca los pies. ¿El cuádriceps? Aléjalos.", "En la alternativa con barra, usa siempre almohadilla."], "altLabel": "Si está ocupado", "alts": ["hip thrust con barra en banco", "hip thrust en Multipower", "puente de glúteo en el suelo con mancuerna o disco"]}, "jalon": {"tag": "Día 2 · Ej. 2 (bloque 1–4) · Día 3 · Ej. 3, agarre cerrado (bloque 1–4) · 3 series", "title": "Jalón al pecho", "how": ["Muslos sujetos bajo el rodillo y tronco algo inclinado hacia atrás (10–15°).", "Empieza bajando las escápulas; después tira llevando los codos hacia los costados.", "La barra llega a la parte alta del pecho, nunca detrás de la nuca.", "Sube controlando hasta estirar los brazos y notar el dorsal."], "avoid": ["Nada de jalón tras nuca: fuerza el hombro en su peor posición.", "Sin balanceo: echar el cuerpo atrás para mover más peso carga la lumbar.", "Día 3, agarre cerrado: más recorrido y más amable para el hombro; codos pegados al cuerpo."], "altLabel": "Si está ocupado", "alts": ["jalón en máquina de palanca", "jalón unilateral en polea alta", "dominadas asistidas"]}, "laterales": {"tag": "Día 2 · Ej. 6, 2 series (↔ 7, 8) · Día 3 · Ej. 7, 3 series (↔ 8, 9) · 12–15 reps", "title": "Elevaciones laterales en polea, unilateral", "how": ["De lado a la polea, coge el estribo con la mano más alejada; la otra se apoya en la máquina.", "Tronco un poco inclinado hacia fuera y codo ligeramente flexionado.", "Sube el brazo hacia el lado hasta la altura del hombro, guiando con el codo.", "Baja en 2–3 s sin que la placa llegue a tocar."], "avoid": ["No subas por encima del hombro ni encojas el trapecio.", "Muñeca neutra: no gires el pulgar hacia abajo («vaciar la jarra»).", "Progresa en repeticiones antes que en peso: las placas pegan saltos grandes."], "altLabel": "Si está ocupado", "alts": ["elevaciones laterales con mancuernas (como el 06/10)", "máquina de laterales", "elevaciones con banda elástica"]}, "martillo": {"tag": "Día 3 · Ej. 8 (↔ 7, 9) · 2 × 10–12 reps · RIR 1", "title": "Curl martillo con mancuernas", "how": ["De pie, rodillas suaves y abdomen firme; mancuernas a los lados con las palmas mirándose.", "Codos pegados al costado durante toda la serie.", "Sube sin girar la muñeca hasta que la mancuerna llegue a la altura del hombro.", "Baja en 2–3 s hasta estirar el brazo."], "avoid": ["Sin balanceo del tronco: con la lumbar delicada, la trampa no compensa.", "Muñeca recta y firme; el pulgar mira al techo todo el recorrido.", "Si alternas brazos, el tronco no gira hacia el lado que sube."], "altLabel": "Si está ocupado", "alts": ["curl martillo en polea con cuerda", "curl con mancuernas", "curl con barra Z"]}, "pec-deck": {"tag": "Día 2 · Ej. 5 (tras el press inclinado) · 2 × 12–15 reps · RIR 1", "title": "Aperturas en máquina (pec deck)", "how": ["Asiento a la altura que deja las asas a nivel del pecho y los codos algo por debajo de los hombros.", "Espalda apoyada, escápulas atrás y pecho alto.", "Codos ligeramente flexionados y fijos; junta las manos delante dibujando un arco.", "Abre en 2–3 s hasta notar estiramiento en el pecho."], "avoid": ["No abras más allá de la línea del cuerpo: ahí el hombro queda más expuesto.", "Hombros abajo, lejos de las orejas.", "Que las placas no descansen entre repeticiones."], "altLabel": "Si está ocupado", "alts": ["cruce de poleas", "aperturas con mancuernas en banco", "aperturas en polea baja de pie"]}, "prensa": {"tag": "Día 1 · Ej. 2 (↔ 3) · Día 3 · Ej. 2 (bloque 1–4) · 8–10 reps · Calentamiento obligatorio", "title": "Prensa de pierna", "how": ["Espalda y glúteos pegados al respaldo durante toda la serie; agarra las asas.", "Pies a la anchura de las caderas, en el centro de la plataforma y con las puntas algo abiertas.", "Baja en 2–3 s hasta unos 90° de rodilla o justo antes de que la pelvis se despegue.", "Empuja con todo el pie y para antes de bloquear las rodillas."], "avoid": ["El límite lo marca la pelvis: si el coxis se levanta del asiento, la lumbar se flexiona con carga. Acorta el recorrido.", "Rodillas en la línea de los pies, sin que se cierren hacia dentro.", "Abdomen firme; no aguantes el aire varias repeticiones seguidas."], "altLabel": "Si está ocupado", "alts": ["hack squat", "sentadilla goblet con mancuerna", "sentadilla búlgara con mancuernas"]}, "press-banca": {"tag": "Día 3 · Ej. 1 (bloque 1–4) · 3 × 8–10 reps · RIR 1 · 2 series de aproximación", "title": "Press de pecho en máquina", "how": ["Ajusta el asiento para que las asas queden a la altura de la mitad del pecho.", "Espalda apoyada, escápulas juntas y abajo, pies firmes en el suelo.", "Empuja sin bloquear los codos de golpe, con los codos a 45–60° del tronco.", "Vuelve en 2–3 s hasta notar estiramiento en el pecho, sin que las placas descansen."], "avoid": ["Escápulas fijas: el hombro no se despega del respaldo al final del empuje.", "Si el asiento está bajo, el hombro trabaja forzado: revisa la altura cada vez.", "No arquees la lumbar para mover más peso."], "altLabel": "Si está ocupado", "alts": ["press con mancuernas en banco plano", "press de banca en Multipower", "flexiones"]}, "press-hombro": {"tag": "Día 2 · Ej. 3 (bloque 1–4, entre dos tirones) · 2 × 8–10 reps · RIR 1", "title": "Press de hombro en máquina", "how": ["Asiento a la altura que deja las asas a nivel de los hombros o algo por debajo.", "Espalda entera apoyada, abdomen firme y pies en el suelo.", "Codos ligeramente por delante del tronco, no abiertos del todo a los lados.", "Empuja hasta casi estirar y baja en 2–3 s."], "avoid": ["No arquees la lumbar para subir: si la espalda se separa del respaldo, sobra peso.", "Si notas pinchazo al bajar, no pases de la altura de las orejas.", "Dos series de aproximación antes de la primera serie, como ya haces."], "altLabel": "Si está ocupado", "alts": ["press con mancuernas sentado con respaldo vertical", "press landmine", "press Arnold"]}, "remo-pecho": {"tag": "Día 2 · Ej. 4 (bloque 1–4) · Día 3 · Ej. 4 (bloque 1–4) · 3 × 10–12 reps · RIR 1", "title": "Remo sentado en máquina", "how": ["Ajusta el asiento para que las asas queden a la altura del pecho; pecho bien apoyado.", "Inicia el movimiento llevando las escápulas hacia atrás.", "Tira con los codos hacia la cadera, cerca del cuerpo, y aguanta 1 s.", "Vuelve controlando y deja que las escápulas se separen al final."], "avoid": ["Si despegas el pecho del apoyo, estás usando impulso: baja el peso.", "No subas los hombros hacia las orejas.", "El apoyo descarga la lumbar: es tu remo más seguro, aprovéchalo."], "altLabel": "Si está ocupado", "alts": ["remo con mancuernas tumbado en banco inclinado", "remo con mancuerna a un brazo apoyado", "remo en polea baja sentado"]}, "triceps-cabeza": {"tag": "Día 3 · Ej. 9 (↔ 7, 8) · 2 × 10–12 reps · RIR 1", "title": "Extensión de tríceps por encima de la cabeza en polea", "how": ["De espaldas a la polea, cuerda por detrás de la cabeza y un pie adelantado.", "Tronco ligeramente inclinado, abdomen firme y costillas abajo.", "Codos apuntando al frente y quietos; extiende hasta estirar los brazos por delante de la cabeza.", "Vuelve en 2–3 s hasta notar estiramiento en el tríceps."], "avoid": ["No arquees la lumbar al extender: el pie adelantado y el abdomen firme lo evitan.", "Codos cerca de la cabeza; si se abren, sobra peso.", "Si molesta el hombro en el estiramiento, acorta el recorrido."], "altLabel": "Si está ocupado", "alts": ["extensión por encima de la cabeza con mancuerna", "press francés con mancuernas", "extensión en polea alta"]}, "triceps": {"tag": "Día 2 · Ej. 8 (↔ 6, 7) · 2 × 10–12 reps · RIR 1 · Después de los presses", "title": "Extensión de tríceps en polea (pushdown)", "how": ["Polea alta con barra o cuerda; tronco ligeramente inclinado y abdomen firme.", "Codos pegados al costado y quietos durante toda la serie.", "Extiende hasta abajo y aguanta 1 s; con cuerda, separa los extremos al final.", "Sube controlando hasta que el antebrazo pase de la horizontal."], "avoid": ["Solo se mueve el antebrazo: si los codos suben y bajan, sobra peso.", "No te eches encima del agarre con el peso del cuerpo.", "Si molesta el codo, cambia a cuerda o barra en V."], "altLabel": "Si está ocupado", "alts": ["extensión con cuerda", "extensión por encima de la cabeza con mancuerna", "fondos en banco"]}, "y-raise": {"tag": "Día 2 · Ej. 9 (tras el press de hombro) · 2 × 15–20 reps · RIR 2", "title": "Y-raise con apoyo en pecho (mancuernas)", "how": ["Boca abajo en un banco inclinado a 30–45°, pecho apoyado y una mancuerna ligera en cada mano.", "Antes de subir, lleva los hombros hacia abajo y atrás.", "Sube los brazos estirados en diagonal formando una «Y», con los pulgares hacia arriba.", "Llega a la altura de la cabeza, aguanta 1 s y baja en 3 s."], "avoid": ["Si los hombros suben hacia las orejas, sobra peso: debe trabajar el trapecio inferior.", "Pulgares arriba: es la posición más segura para el hombro.", "El pecho no se despega del banco; sin impulso de la lumbar."], "altLabel": "Si está ocupado", "alts": ["Y-raise en polea baja", "Y-raise tumbado en el suelo sin peso", "Y-raise con banda"]}, "plancha-lateral": {"tag": "Cardio + core · Ej. 3 (bloque 2–5) · 3 × 30 s por lado · 45 s de descanso", "title": "Plancha lateral", "how": ["De lado, antebrazo bajo el hombro y piernas estiradas, un pie delante del otro.", "Eleva la cadera hasta formar una línea recta de la cabeza a los pies.", "Empuja el suelo con el antebrazo para no hundirte en el hombro.", "Respira con normalidad y mantén 30 s; después, cambia de lado."], "avoid": ["La cadera no cae ni se va hacia atrás.", "Codo justo debajo del hombro para no cargar la articulación.", "Si cuesta mantener la línea, apoya las rodillas."], "altLabel": "Alternativas", "alts": ["plancha lateral con las rodillas apoyadas (más fácil)", "paseo con una sola mancuerna (suitcase carry) si estás en el gimnasio"]}, "bird-dog": {"tag": "Cardio + core · Ej. 4 (bloque 2–5) · 3 × 20 · 45 s de descanso", "title": "Bird-dog", "how": ["A cuatro patas: manos bajo los hombros, rodillas bajo las caderas y espalda neutra.", "Aprieta un poco el abdomen, como si fueran a darte un toque en la tripa.", "Estira a la vez un brazo y la pierna contraria hasta la línea del cuerpo y aguanta 2–3 s.", "Vuelve despacio y cambia de lado."], "avoid": ["La pierna no sube por encima de la cadera: si la lumbar se arquea, te pasas.", "La pelvis no gira: imagina un vaso de agua apoyado en la zona lumbar.", "Despacio: si va rápido, deja de trabajar el control."], "altLabel": "Alternativas", "alts": ["moviendo solo el brazo o solo la pierna (más fácil)", "tocando codo y rodilla bajo el cuerpo entre repeticiones (más difícil)"]}, "pull-through": {"tag": "Día 1 · Ej. 4 (fijo) · 2 × 12–15 reps · RIR 2 · Calentamiento obligatorio", "title": "Pull-through en polea baja con cuerda", "how": ["Polea baja con cuerda. De espaldas a la polea, coge la cuerda entre las piernas y da 2–3 pasos adelante hasta que el peso se despegue.", "Pies algo más abiertos que las caderas y rodillas ligeramente flexionadas; espalda neutra y abdomen firme.", "Lleva la cadera hacia atrás, dejando que la cuerda pase entre las piernas, hasta notar tensión en los isquios.", "Vuelve llevando la cadera adelante y aprieta el glúteo 1 s arriba, sin echarte hacia atrás."], "avoid": ["Espalda neutra siempre: el recorrido acaba donde la espalda empezaría a redondearse.", "Arriba terminas con el glúteo, no arqueando la lumbar: costillas abajo.", "Si la polea te arrastra hacia atrás, sobra peso. Nunca al fallo."], "altLabel": "Si está ocupado", "alts": ["peso muerto rumano con mancuernas (el anterior), solo sin molestias lumbares: espalda neutra y nunca al fallo", "curl femoral tumbado", "puente de glúteo en el suelo con disco"]}, "press-inclinado-maquina": {"tag": "Día 2 · Ej. 1 (bloque 1–4) · 3 × 8–10 reps · RIR 1 (RIR 2 las primeras sesiones) · 2 series de aproximación", "title": "Press inclinado en máquina", "how": ["Ajusta el asiento para que las asas queden a la altura de la parte alta del pecho, justo por debajo de la clavícula.", "Espalda y glúteos apoyados, escápulas juntas y abajo, pecho alto y pies firmes en el suelo.", "Empuja hacia arriba y algo hacia delante, con los codos a 45–60° del tronco, sin bloquearlos de golpe.", "Vuelve en 2–3 s hasta notar estiramiento en el pecho, sin que las placas descansen."], "avoid": ["La lumbar no se despega del respaldo: si arqueas para empujar, sobra peso.", "Si el asiento está bajo, empujas con el hombro y no con el pecho: revisa la altura cada vez.", "Los hombros no se adelantan al final del empuje: escápulas fijas contra el respaldo."], "altLabel": "Si está ocupado", "alts": ["press inclinado con mancuernas (el anterior): súbelas y bájalas apoyándolas en los muslos", "press inclinado en Multipower", "flexiones con los pies elevados"]}, "cardio": {"tag": "Cardio + core · Ej. 1 (primero) · 10–15 min", "title": "Cardio sin impacto", "how": ["Elíptica, bici estática (mejor reclinada, con respaldo, si la hay) o caminar rápido; en cinta, con algo de inclinación.", "Ritmo moderado: puedes hablar con frases cortas, pero no cantar.", "Empieza 2–3 min suave y sube el ritmo poco a poco.", "Termina con 1–2 min suaves antes del core."], "avoid": ["En la elíptica, tronco erguido y sin descargar el peso en los brazos.", "En la bici, sillín a la altura que deja la pierna casi estirada abajo, sin redondear la espalda.", "Si al acabar notas rigidez lumbar, baja la intensidad antes que el tiempo."], "altLabel": "Alternativas", "alts": ["comba (la anterior): 15 × 40 s con 20 s de descanso, solo sin molestias lumbares", "natación"]}, "plancha-frontal": {"tag": "Cardio + core · Ej. 5 (bloque 2–5) · 2 × 25 s · 45 s de descanso", "title": "Plancha frontal", "how": ["Antebrazos en el suelo con los codos bajo los hombros; piernas estiradas y pies a la anchura de las caderas.", "Aprieta glúteos y abdomen y lleva las costillas hacia abajo: cuerpo en línea de la cabeza a los talones.", "Empuja el suelo con los antebrazos para no hundirte entre los hombros.", "Respira con normalidad y mantén la posición."], "avoid": ["La cadera no se hunde: si la lumbar se arquea, para la serie.", "Tampoco subas la cadera para descansar.", "Si cuesta mantener la línea, apoya las rodillas o acorta el tiempo."], "altLabel": "Alternativas", "alts": ["plancha frontal con las rodillas apoyadas (más fácil)", "hollow rock (el anterior), 2 × 25 s, solo sin molestias lumbares"]}};
+<!-- ===== CONTENIDO EDITABLE (no lleva huella: se puede cambiar sin tocar la CSP) ===== -->
 
-const DAYS = {
-  piernas: { n:"1", label:"Piernas", title:"Piernas", c:"p1", on:"on1", meta:"Día 1 · 7 ejercicios · ~65–75 min",
-    note:"El día con más carga lumbar: series de aproximación en prensa, hip thrust y pull-through.",
-    time:{E:"unos 30 min",I:"unos 45–50 min",P:"si te sobra tiempo"}, pick:{E:"30 min",I:"45 min",P:"Más"},
-    rows:[
-      [1,"curl-femoral","Curl femoral sentado","3 × 10–12","Fijo","E"],
-      [2,"prensa","Prensa horizontal","3 × 8–10","↔ 3","E"],
-      [3,"hip-thrust","Hip thrust en máquina","3 × 10–12","↔ 2","E"],
-      [4,"pull-through","Pull-through en polea","2 × 12–15","Fijo","I"],
-      [5,"ext-cuad","Extensión de cuádriceps","3 × 12–15","↔ 6, 7","I"],
-      [6,"abduccion","Abducción de cadera","2 × 15–20","↔ 5, 7","P"],
-      [7,"aduccion","Aducción de cadera","2 × 15–20","↔ 5, 6","P"],
-    ],
-    ss:{6:"Con la aducción (7), solo si es una máquina doble.",
-        7:"Con la abducción (6), solo si es una máquina doble."}
-  },
-  torso: { n:"2", label:"Torso", title:"Torso + Hombro", c:"p2", on:"on2", meta:"Día 2 · 10 ejercicios · ~65–75 min",
-    note:"Escápulas atrás y abajo en todos los empujes y tirones. Los cuatro primeros alternan empuje y tirón.",
-    time:{E:"unos 30 min",I:"unos 45–50 min",P:"si te sobra tiempo"}, pick:{E:"30 min",I:"45 min",P:"Más"},
-    rows:[
-      [1,"press-inclinado-maquina","Press inclinado en máquina","3 × 8–10","Bloque 1–4","E"],
-      [2,"jalon","Jalón al pecho","3 × 8–10","Bloque 1–4","E"],
-      [3,"press-hombro","Press de hombro en máquina","2 × 8–10","Bloque 1–4","I"],
-      [4,"remo-pecho","Remo sentado en máquina","3 × 10–12","Bloque 1–4","E"],
-      [5,"pec-deck","Aperturas en máquina","2 × 12–15","Tras el 1","P"],
-      [6,"laterales","Laterales en polea","2 × 12–15","↔ 7, 8","I"],
-      [7,"curl-biceps","Curl inclinado o en polea","2 × 10–12","↔ 6, 8","P"],
-      [8,"triceps","Tríceps en polea (pushdown)","2 × 10–12","↔ 6, 7","P"],
-      [9,"y-raise","Y-raise con apoyo en pecho","2 × 15–20","Tras el 3","P"],
-      [10,"face-pull","Face pull","2 × 15–20","Tras el 3","I"],
-    ],
-    ss:{5:"Con las laterales (6), haciéndolas con mancuernas de pie: máquina + mancuernas.",
-        6:"Con las aperturas (5): en ese caso, laterales con mancuernas de pie.",
-        7:"Con el pushdown (8), solo la semana del curl en polea: misma polea, cambiando la altura.",
-        8:"Con el curl en polea por detrás (7): misma polea, cambiando la altura.",
-        9:"Con el face pull (10), haciendo el Y-raise en polea baja: misma polea.",
-        10:"Con el Y-raise en polea baja (9): misma polea, cambiando la altura."}
-  },
-  fullbody: { n:"3", label:"Full Body", title:"Full Body + Brazos", c:"p3", on:"on3", meta:"Día 3 · 10 ejercicios · ~75–80 min (~70–75 con superseries)",
-    note:"La sesión más flexible. El remo sentado en máquina, el mismo del Día 2, lleva el remo a 6 series por semana.",
-    time:{E:"unos 30 min",I:"unos 45–50 min",P:"si te sobra tiempo"}, pick:{E:"30 min",I:"45 min",P:"Más"},
-    rows:[
-      [1,"press-banca","Press de pecho en máquina","3 × 8–10","Bloque 1–4","E"],
-      [2,"prensa","Prensa horizontal","3 × 8–10","Bloque 1–4","E"],
-      [3,"jalon","Jalón, agarre cerrado","3 × 10–12","Bloque 1–4","I"],
-      [4,"remo-pecho","Remo sentado en máquina","3 × 10–12","Bloque 1–4","E"],
-      [5,"curl-femoral","Curl femoral sentado","2 × 12–15","↔ 6","P"],
-      [6,"hip-thrust","Hip thrust en máquina","2 × 10–12","↔ 5","I"],
-      [7,"laterales","Laterales en polea","3 × 12–15","↔ 8, 9","P"],
-      [8,"martillo","Curl martillo","2 × 10–12","↔ 7, 9","P"],
-      [9,"triceps-cabeza","Tríceps sobre la cabeza en polea","2 × 10–12","↔ 7, 8","P"],
-      [10,"face-pull","Face pull","2 × 15–20","Tras el 7","I"],
-    ],
-    ss:{7:"Con el face pull (10): misma polea, laterales abajo y face pull a la altura de los ojos.",
-        8:"Con el tríceps sobre la cabeza (9): polea + mancuernas, de pie junto a la polea.",
-        9:"Con el curl martillo (8): polea + mancuernas, de pie junto a la polea.",
-        10:"Con las laterales en polea (7): misma polea, cambiando la altura."}
-  },
-  core: { n:"C", label:"Core", title:"Cardio + core", c:"p4", on:"on4", meta:"2 días intermedios · ~30 min",
-    note:"El core va en estos días y no al final del gimnasio, para no alargar las sesiones ni llegar con el abdomen cansado a los ejercicios con carga. Cardio sin impacto, sin saltos, para no castigar los discos.",
-    time:{E:"unos 10 min",I:"unos 25 min",P:"si te sobra tiempo (30 min en total)"}, pick:{E:"10 min",I:"25 min",P:"30 min"},
-    rows:[
-      [1,"cardio","Cardio sin impacto","10–15 min · elíptica, bici o caminar","Primero","I"],
-      [2,"dead-bug","Dead bug","3 × 20 en total · 45 s de descanso","Bloque 2–5","I"],
-      [3,"plancha-lateral","Plancha lateral","3 × 30 s por lado · 45 s de descanso","Bloque 2–5","E"],
-      [4,"bird-dog","Bird-dog","3 × 20 · 45 s de descanso","Bloque 2–5","E"],
-      [5,"plancha-frontal","Plancha frontal","2 × 25 s · 45 s de descanso","Bloque 2–5","P"],
-    ],
-    ss:{}
-  },
-};
-
-const ORDER_HELP = {
-  "Fijo":"No cambies este ejercicio de sitio.",
-  "Primero":"Siempre al empezar.",
-  "Después":"Siempre después del cardio.",
-  "Al final":"Siempre el último.",
-};
-function orderHelp(o){
-  if (ORDER_HELP[o]) return ORDER_HELP[o];
-  if (o.startsWith("↔")) return "Puedes intercambiarlo con el " + o.slice(1).trim().replace(", "," o el ") + " si la máquina está ocupada.";
-  if (o.startsWith("Bloque")) return "Orden libre dentro del " + o.toLowerCase() + ".";
-  if (o.startsWith("Tras")) return "Siempre después del ejercicio " + o.replace("Tras el ","") + ".";
-  return "";
-}
-
-const TABS = ["piernas","torso","fullbody","core","guia"];
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-
-function renderPlates(active){
-  const el = document.getElementById("plates");
-  el.innerHTML = TABS.map(k => {
-    const d = DAYS[k];
-    const n = d ? d.n : "i";
-    const label = d ? d.label : "Guía";
-    return `<button class="plate" role="tab" data-k="${k}" aria-selected="${k===active}" aria-controls="main" id="tab-${k}">
-      <span class="disc" aria-hidden="true">${n}</span><span class="plate-label">${label}</span></button>`;
-  }).join("");
-  el.querySelectorAll(".plate").forEach(b => b.addEventListener("click", () => go(b.dataset.k)));
-}
-
-const PRIO = {E:"Esencial", I:"Importante", P:"Prescindible"};
-const LEVELS = ["E","I","P"];
-// Tiempo elegido: se recuerda 4 horas (lo que dura un día de entrenamiento) y después vuelve a «todo».
-function getLevel(){
-  try{ const o = JSON.parse(store("tecnica-gym:tiempo") || "null");
-    if (o && LEVELS.includes(o.v) && Date.now() - o.t < 4*3600e3) return o.v; }catch(e){}
-  return "P";
-}
-function setLevel(v){ store("tecnica-gym:tiempo", JSON.stringify({v, t:Date.now()})); }
-function timePick(d, lv){
-  const hidden = d.rows.filter(r => LEVELS.indexOf(r[5]) > LEVELS.indexOf(lv)).length;
-  const shown = {E:"Solo los esenciales", I:"Esenciales e importantes", P:"Todos los ejercicios"}[lv];
-  const cap = hidden ? `${shown} · ${hidden} oculto${hidden>1?"s":""}. <button type="button" data-lv="P">Ver todos</button>` : `${shown}.`;
-  return `<div class="time-pick" role="group" aria-label="Tiempo que tienes hoy">${LEVELS.map(k =>
-    `<button type="button" data-lv="${k}" aria-pressed="${k===lv}">${esc(d.pick[k])}</button>`).join("")}</div>
-    <p class="time-cap" aria-live="polite">${cap}</p>`;
-}
-function legend(d){
-  return `<ul class="prio-legend" aria-label="Prioridad según el tiempo">
-    <li><span class="dot E" aria-hidden="true"></span>Esenciales: ${esc(d.time.E)}</li>
-    <li><span class="dot I" aria-hidden="true"></span>+ Importantes: ${esc(d.time.I)}</li>
-    <li><span class="dot P" aria-hidden="true"></span>+ Prescindibles: ${esc(d.time.P)}</li></ul>`;
-}
-// Ejercicios con banco regulable: abren la app Nivel con el ángulo objetivo
-const BENCH = {
-  "curl-biceps": {name: "Curl inclinado con mancuernas", min: 45, max: 60},
-  "y-raise": {name: "Y-raise con apoyo en pecho", min: 30, max: 45}
-};
-function benchLink(id){
-  const b = BENCH[id]; if (!b) return "";
-  const q = new URLSearchParams({ej: b.name, min: b.min, max: b.max});
-  return `<a class="bench-link" href="../nivel/?${q}">📐 Medir el banco · ${b.min}–${b.max}°</a>`;
-}
-function renderDay(k){
-  const d = DAYS[k];
-  const root = document.documentElement.style;
-  const m = document.getElementById("main");
-  m.style.setProperty("--accent", `var(--${d.c})`);
-  m.style.setProperty("--accent-on", `var(--${d.on})`);
-  const lv = getLevel();
-  const rows = d.rows.filter(r => LEVELS.indexOf(r[5]) <= LEVELS.indexOf(lv)).map(([n,id,name,sets,ord,pr]) => {
-    const chip = `<span class="chip ${ord==="Fijo"?"fixed":""}">${esc(ord)}</span>`;
-    const head = `<span class="num" aria-hidden="true">${n}</span>
-      <span class="ex-name">${esc(name)}<span class="ex-sets"><span class="dot ${pr}" aria-hidden="true"></span><span class="prio-word">${PRIO[pr]}</span> · ${esc(sets)}</span></span>${chip}${chev}`;
-    if (!id || !EX[id]) return `<div class="ex plain"><div style="display:grid;grid-template-columns:34px 1fr auto 18px;align-items:center;gap:12px;padding:14px 0;min-height:64px">${head}</div></div>`;
-    const e = EX[id];
-    const ss = d.ss[n] ? `<div class="ss"><b>Superserie opcional</b> · ${esc(d.ss[n])}</div>` : "";
-    return `<details class="ex" id="${k}-${id}" data-id="${id}">
-      <summary>${head}</summary>
-      <div class="card">
-        <p class="tagline">${esc(e.title)}</p>
-        ${benchLink(id)}
-        <h3>Cómo hacerlo</h3>
-        <ol class="how">${e.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>
-        <h3>Evita lesiones</h3>
-        <ul class="avoid">${e.avoid.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
-        <h3>${esc(e.altLabel || "Si está ocupado")}</h3>
-        <ul class="alts">${e.alts.map(x=>`<li>${esc(x.charAt(0).toUpperCase()+x.slice(1))}</li>`).join("")}</ul>
-        ${ss}
-        <p class="order-help"><b>Orden:</b> ${esc(orderHelp(ord))}</p>
-      </div></details>`;
-  }).join("");
-  m.innerHTML = `<section aria-labelledby="tab-${k}">
-    <div class="day-head"><h1>${esc(d.title)}</h1><p class="day-meta">${esc(d.meta)}</p><p class="day-note">${esc(d.note)}</p>${timePick(d, lv)}${legend(d)}</div>
-    ${rows}</section>`;
-  m.querySelectorAll("[data-lv]").forEach(b => b.addEventListener("click", () => { setLevel(b.dataset.lv); renderDay(k); }));
-  m.querySelectorAll("details.ex").forEach(det => det.addEventListener("toggle", () => {
-    if (det.open) history.replaceState(null, "", `#${k}/${det.dataset.id}`);
-    else if (location.hash.startsWith(`#${k}/${det.dataset.id}`)) history.replaceState(null, "", `#${k}`);
-  }));
-}
-
-function renderGuide(){
-  const m = document.getElementById("main");
-  m.style.removeProperty("--accent");
-  m.innerHTML = `<section class="guide" aria-labelledby="tab-guia">
+<!-- Pestaña Guía: HTML fijo -->
+<template id="tpl-guia">
+<section class="guide" aria-labelledby="tab-guia">
   <h1>Guía</h1>
 
   <h2>Cinco reglas para todos los ejercicios</h2>
@@ -361,7 +199,7 @@ function renderGuide(){
     <li>Nunca con prensa, hip thrust, pull-through ni los ejercicios grandes.</li>
     <li>Sin pausa entre los dos; 1–2 min al acabar la pareja.</li>
     <li>Si algo está ocupado, por separado.</li></ul></div>
-  <table style="margin-top:12px">
+  <table class="mt12">
     <thead><tr><th>Sesión</th><th>Pareja</th><th>Tipo</th></tr></thead>
     <tbody>
       <tr><td>Piernas</td><td>6 Abducción + 7 Aducción</td><td>Misma máquina, solo si es doble</td></tr>
@@ -375,12 +213,12 @@ function renderGuide(){
 
   <h2>Si vas justo de tiempo</h2>
   <p>Cada ejercicio tiene un punto de color. Elige arriba de cada sesión cuánto tiempo tienes (<b>30 min</b>, <b>45 min</b> o <b>Más</b>) y la lista muestra solo lo que toca, en el orden de siempre. La elección se recuerda unas horas y después vuelve a mostrarse todo.</p>
-  <ul class="prio-legend" style="flex-direction:column;gap:8px;font-size:16px">
+  <ul class="prio-legend stack">
     <li><span class="dot E" aria-hidden="true"></span><b>Esencial</b>&nbsp;· unos 30 min con el calentamiento. Los ejercicios grandes de la sesión.</li>
     <li><span class="dot I" aria-hidden="true"></span><b>Importante</b>&nbsp;· añádelos si tienes 45–50 min.</li>
     <li><span class="dot P" aria-hidden="true"></span><b>Prescindible</b>&nbsp;· solo si te sobra tiempo.</li>
   </ul>
-  <p style="margin-top:10px">Aunque vayas con prisa, no te saltes el calentamiento ni las series de aproximación. Las superseries también ahorran tiempo. En Cardio + core los botones son 10, 25 y 30 min: verdes, + amarillos, todo.</p>
+  <p class="mt10">Aunque vayas con prisa, no te saltes el calentamiento ni las series de aproximación. Las superseries también ahorran tiempo. En Cardio + core los botones son 10, 25 y 30 min: verdes, + amarillos, todo.</p>
 
   <h2>Señales para parar</h2>
   <div class="signals">
@@ -389,43 +227,1119 @@ function renderGuide(){
     <div class="signal"><b>Pinchazo en el hombro</b>Acorta el recorrido o cambia a la alternativa. Si empeora entre series, déjalo por hoy.</div>
     <div class="signal"><b>Rigidez lumbar tras el cardio</b>Si has hecho comba, vuelve al cardio sin impacto. Si ha sido con elíptica o bici, baja la intensidad.</div>
   </div>
-  <p style="margin-top:14px">Progresar despacio y sin molestias siempre gana a progresar rápido con riesgo.</p>
+  <p class="mt14">Progresar despacio y sin molestias siempre gana a progresar rápido con riesgo.</p>
 
   <p class="foot">Rutina basada en el registro de Hevy (octubre de 2026).<br>
   <button class="theme-btn" id="theme">Cambiar tema claro / oscuro</button></p>
-  </section>`;
+</section>
+</template>
+
+<!-- Fichas de técnica (EX) y ejercicios de cada día (DAYS). Solo datos JSON; se muestran siempre como texto. -->
+<script type="application/json" id="datos">
+{
+ "EX": {
+  "abduccion": {
+   "tag": "Día 1 · Ej. 6 (↔ 5, 7) · 2 × 15–20 reps · RIR 1",
+   "title": "Abducción de cadera en máquina",
+   "how": [
+    "Siéntate al fondo con la espalda apoyada; inclinar un poco el tronco adelante implica más el glúteo.",
+    "Abre las piernas en 1 s y aguanta 1 s en la apertura máxima.",
+    "Cierra en 2–3 s sin dejar que las placas choquen.",
+    "La pelvis no se mueve del asiento en toda la serie."
+   ],
+   "avoid": [
+    "No uses el tronco para impulsarte ni balancees las piernas.",
+    "Rango cómodo: forzar la apertura con mucho peso carga la cadera, no el glúteo.",
+    "Peso moderado y tensión constante en las 15–20 repeticiones."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "abducción en polea baja con tobillera",
+    "pasos laterales con banda elástica",
+    "abducción tumbado de lado"
+   ]
+  },
+  "aduccion": {
+   "tag": "Día 1 · Ej. 7 (↔ 5, 6) · 2 × 15–20 reps · RIR 1",
+   "title": "Aducción de cadera en máquina",
+   "how": [
+    "Siéntate al fondo con la espalda apoyada y las almohadillas por la cara interna de las rodillas.",
+    "Elige una apertura inicial en la que notes estiramiento sin tirón en la ingle.",
+    "Junta las piernas en 1 s y aguanta 1 s con las almohadillas casi juntas.",
+    "Abre en 2–3 s controlando, sin que las placas choquen."
+   ],
+   "avoid": [
+    "No fuerces la apertura: los aductores se lesionan sobre todo en estiramiento con carga.",
+    "Pelvis quieta en el asiento; sin balanceos ni impulso.",
+    "Si molesta la ingle, reduce la apertura inicial antes que el peso."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "aducción en polea baja con tobillera",
+    "Copenhague corto (rodilla apoyada en banco)",
+    "sentadilla sumo con mancuerna"
+   ]
+  },
+  "curl-biceps": {
+   "tag": "Día 2 · Ej. 7 (↔ 6, 8) · 2 × 10–12 reps · RIR 1 · Los alternas entre semanas",
+   "title": "Curl inclinado con mancuernas o en polea por detrás",
+   "how": [
+    "Inclinado: banco a 45–60°, espalda apoyada y brazos colgando verticales, por detrás del tronco.",
+    "En polea: de espaldas a la polea baja, un paso adelante, con el brazo ligeramente por detrás del cuerpo.",
+    "Sube flexionando solo el codo, palma hacia arriba; aprieta 1 s.",
+    "Baja en 2–3 s hasta estirar el brazo: el estiramiento es lo que hace eficaces estos dos curls."
+   ],
+   "avoid": [
+    "El hombro no se adelanta al subir: el codo se queda donde empezó.",
+    "Peso moderado: en estiramiento, el tendón del bíceps trabaja más expuesto.",
+    "Siempre después del jalón y del remo."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "el otro de los dos curls",
+    "curl con mancuernas de pie",
+    "curl con barra Z"
+   ]
+  },
+  "curl-femoral": {
+   "tag": "Día 1 · Ej. 1 (fijo) · Día 3 · Ej. 5 (↔ 6) · 10–15 reps · RIR 1",
+   "title": "Curl femoral sentado",
+   "how": [
+    "Ajusta el respaldo para que la rodilla quede alineada con el eje de la máquina y el rodillo justo por encima del tobillo.",
+    "Baja la almohadilla de los muslos hasta que te sujete bien e inclina un poco el tronco hacia delante: el isquio se estira más.",
+    "Flexiona hasta el final del recorrido y aguanta 1 s.",
+    "Vuelve en 2–3 s hasta estirar la pierna, sin soltar la tensión."
+   ],
+   "avoid": [
+    "No despegues la cadera del asiento ni arquees la lumbar para terminar la repetición.",
+    "Sin golpes al final de la bajada: la rodilla no se bloquea de golpe.",
+    "Si notas tirón detrás de la rodilla, revisa la alineación con el eje."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "curl femoral tumbado",
+    "curl de pie en polea baja con tobillera (unilateral)",
+    "curl femoral con fitball"
+   ]
+  },
+  "dead-bug": {
+   "tag": "Cardio + core · Ej. 2 (bloque 2–5) · 3 × 20 en total (10 por lado) · 45 s de descanso",
+   "title": "Dead bug",
+   "how": [
+    "Boca arriba, brazos hacia el techo y caderas y rodillas a 90°.",
+    "Pega la zona lumbar al suelo; una mano debajo te sirve para comprobarlo.",
+    "Extiende a la vez brazo y pierna contrarios sin que la lumbar se despegue, expulsando el aire.",
+    "Vuelve al centro y cambia de lado. Unos 3 s por repetición; las 20 son en total, 10 por lado."
+   ],
+   "avoid": [
+    "Si la lumbar se separa del suelo, no estires tanto la pierna.",
+    "No aguantes la respiración.",
+    "Es control, no fatiga: calidad antes que número de repeticiones."
+   ],
+   "altLabel": "Alternativas",
+   "alts": [
+    "dead bug moviendo solo las piernas (más fácil)",
+    "dead bug con banda elástica sujeta a un poste (más difícil)"
+   ]
+  },
+  "ext-cuad": {
+   "tag": "Día 1 · Ej. 5 (↔ 6, 7) · 3 × 12–15 reps · Fallo técnico",
+   "title": "Extensión de cuádriceps",
+   "how": [
+    "Rodilla alineada con el eje de la máquina; el rodillo sobre el empeine, justo encima del tobillo.",
+    "Espalda apoyada y manos en las asas para que la cadera no se levante.",
+    "Extiende hasta casi bloquear y aguanta 1 s arriba.",
+    "Baja en 2–3 s hasta unos 90° antes de la siguiente repetición."
+   ],
+   "avoid": [
+    "Sin impulso ni balanceo: si la cadera se levanta del asiento, sobra peso.",
+    "Si molesta la rodilla, limita la bajada al rango sin dolor.",
+    "Fallo técnico: paras cuando la técnica se rompe, no cuando el peso deja de moverse."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "extensión unilateral en polea con tobillera",
+    "step-up a cajón con mancuernas",
+    "split squat con mancuernas"
+   ]
+  },
+  "face-pull": {
+   "tag": "Día 2 · Ej. 10 (tras el 3) · Día 3 · Ej. 10 (tras el 7) · 2 × 15–20 reps · RIR 2",
+   "title": "Face pull en polea con cuerda",
+   "how": [
+    "Polea a la altura de los ojos o un poco más alta; agarra la cuerda con los pulgares hacia ti.",
+    "Da un paso atrás con el pecho alto y el abdomen firme.",
+    "Tira hacia la frente separando las manos, con los codos por encima de las muñecas.",
+    "Al final gira los antebrazos hacia arriba y aguanta 1 s."
+   ],
+   "avoid": [
+    "Peso ligero y nunca al fallo: el objetivo es activar, no agotar.",
+    "No tires hacia el cuello ni con los codos bajos: se convierte en un remo.",
+    "No te eches hacia atrás para compensar."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "face pull con banda elástica",
+    "pull-apart con banda",
+    "pájaros en pec deck inverso"
+   ]
+  },
+  "hip-thrust": {
+   "tag": "Día 1 · Ej. 3 (↔ 2) · Día 3 · Ej. 6 (↔ 5) · 10–12 reps · RIR 1",
+   "title": "Hip thrust en máquina",
+   "how": [
+    "Escápulas apoyadas en el respaldo; la almohadilla o el cinturón de la máquina sobre la cadera.",
+    "Pies a la anchura de las caderas, colocados para que la tibia quede vertical arriba.",
+    "Barbilla recogida y mirada al frente; sube empujando con los talones hasta alinear hombros, cadera y rodillas.",
+    "Aprieta el glúteo 1 s arriba y baja controlando."
+   ],
+   "avoid": [
+    "Sube con la cadera, no con la lumbar: arriba, costillas abajo y pelvis hacia atrás, sin arquear.",
+    "¿Notas más el isquio? Acerca los pies. ¿El cuádriceps? Aléjalos.",
+    "En la alternativa con barra, usa siempre almohadilla."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "hip thrust con barra en banco",
+    "hip thrust en Multipower",
+    "puente de glúteo en el suelo con mancuerna o disco"
+   ]
+  },
+  "jalon": {
+   "tag": "Día 2 · Ej. 2 (bloque 1–4) · Día 3 · Ej. 3, agarre cerrado (bloque 1–4) · 3 series",
+   "title": "Jalón al pecho",
+   "how": [
+    "Muslos sujetos bajo el rodillo y tronco algo inclinado hacia atrás (10–15°).",
+    "Empieza bajando las escápulas; después tira llevando los codos hacia los costados.",
+    "La barra llega a la parte alta del pecho, nunca detrás de la nuca.",
+    "Sube controlando hasta estirar los brazos y notar el dorsal."
+   ],
+   "avoid": [
+    "Nada de jalón tras nuca: fuerza el hombro en su peor posición.",
+    "Sin balanceo: echar el cuerpo atrás para mover más peso carga la lumbar.",
+    "Día 3, agarre cerrado: más recorrido y más amable para el hombro; codos pegados al cuerpo."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "jalón en máquina de palanca",
+    "jalón unilateral en polea alta",
+    "dominadas asistidas"
+   ]
+  },
+  "laterales": {
+   "tag": "Día 2 · Ej. 6, 2 series (↔ 7, 8) · Día 3 · Ej. 7, 3 series (↔ 8, 9) · 12–15 reps",
+   "title": "Elevaciones laterales en polea, unilateral",
+   "how": [
+    "De lado a la polea, coge el estribo con la mano más alejada; la otra se apoya en la máquina.",
+    "Tronco un poco inclinado hacia fuera y codo ligeramente flexionado.",
+    "Sube el brazo hacia el lado hasta la altura del hombro, guiando con el codo.",
+    "Baja en 2–3 s sin que la placa llegue a tocar."
+   ],
+   "avoid": [
+    "No subas por encima del hombro ni encojas el trapecio.",
+    "Muñeca neutra: no gires el pulgar hacia abajo («vaciar la jarra»).",
+    "Progresa en repeticiones antes que en peso: las placas pegan saltos grandes."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "elevaciones laterales con mancuernas (como el 06/10)",
+    "máquina de laterales",
+    "elevaciones con banda elástica"
+   ]
+  },
+  "martillo": {
+   "tag": "Día 3 · Ej. 8 (↔ 7, 9) · 2 × 10–12 reps · RIR 1",
+   "title": "Curl martillo con mancuernas",
+   "how": [
+    "De pie, rodillas suaves y abdomen firme; mancuernas a los lados con las palmas mirándose.",
+    "Codos pegados al costado durante toda la serie.",
+    "Sube sin girar la muñeca hasta que la mancuerna llegue a la altura del hombro.",
+    "Baja en 2–3 s hasta estirar el brazo."
+   ],
+   "avoid": [
+    "Sin balanceo del tronco: con la lumbar delicada, la trampa no compensa.",
+    "Muñeca recta y firme; el pulgar mira al techo todo el recorrido.",
+    "Si alternas brazos, el tronco no gira hacia el lado que sube."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "curl martillo en polea con cuerda",
+    "curl con mancuernas",
+    "curl con barra Z"
+   ]
+  },
+  "pec-deck": {
+   "tag": "Día 2 · Ej. 5 (tras el press inclinado) · 2 × 12–15 reps · RIR 1",
+   "title": "Aperturas en máquina (pec deck)",
+   "how": [
+    "Asiento a la altura que deja las asas a nivel del pecho y los codos algo por debajo de los hombros.",
+    "Espalda apoyada, escápulas atrás y pecho alto.",
+    "Codos ligeramente flexionados y fijos; junta las manos delante dibujando un arco.",
+    "Abre en 2–3 s hasta notar estiramiento en el pecho."
+   ],
+   "avoid": [
+    "No abras más allá de la línea del cuerpo: ahí el hombro queda más expuesto.",
+    "Hombros abajo, lejos de las orejas.",
+    "Que las placas no descansen entre repeticiones."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "cruce de poleas",
+    "aperturas con mancuernas en banco",
+    "aperturas en polea baja de pie"
+   ]
+  },
+  "prensa": {
+   "tag": "Día 1 · Ej. 2 (↔ 3) · Día 3 · Ej. 2 (bloque 1–4) · 8–10 reps · Calentamiento obligatorio",
+   "title": "Prensa de pierna",
+   "how": [
+    "Espalda y glúteos pegados al respaldo durante toda la serie; agarra las asas.",
+    "Pies a la anchura de las caderas, en el centro de la plataforma y con las puntas algo abiertas.",
+    "Baja en 2–3 s hasta unos 90° de rodilla o justo antes de que la pelvis se despegue.",
+    "Empuja con todo el pie y para antes de bloquear las rodillas."
+   ],
+   "avoid": [
+    "El límite lo marca la pelvis: si el coxis se levanta del asiento, la lumbar se flexiona con carga. Acorta el recorrido.",
+    "Rodillas en la línea de los pies, sin que se cierren hacia dentro.",
+    "Abdomen firme; no aguantes el aire varias repeticiones seguidas."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "hack squat",
+    "sentadilla goblet con mancuerna",
+    "sentadilla búlgara con mancuernas"
+   ]
+  },
+  "press-banca": {
+   "tag": "Día 3 · Ej. 1 (bloque 1–4) · 3 × 8–10 reps · RIR 1 · 2 series de aproximación",
+   "title": "Press de pecho en máquina",
+   "how": [
+    "Ajusta el asiento para que las asas queden a la altura de la mitad del pecho.",
+    "Espalda apoyada, escápulas juntas y abajo, pies firmes en el suelo.",
+    "Empuja sin bloquear los codos de golpe, con los codos a 45–60° del tronco.",
+    "Vuelve en 2–3 s hasta notar estiramiento en el pecho, sin que las placas descansen."
+   ],
+   "avoid": [
+    "Escápulas fijas: el hombro no se despega del respaldo al final del empuje.",
+    "Si el asiento está bajo, el hombro trabaja forzado: revisa la altura cada vez.",
+    "No arquees la lumbar para mover más peso."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "press con mancuernas en banco plano",
+    "press de banca en Multipower",
+    "flexiones"
+   ]
+  },
+  "press-hombro": {
+   "tag": "Día 2 · Ej. 3 (bloque 1–4, entre dos tirones) · 2 × 8–10 reps · RIR 1",
+   "title": "Press de hombro en máquina",
+   "how": [
+    "Asiento a la altura que deja las asas a nivel de los hombros o algo por debajo.",
+    "Espalda entera apoyada, abdomen firme y pies en el suelo.",
+    "Codos ligeramente por delante del tronco, no abiertos del todo a los lados.",
+    "Empuja hasta casi estirar y baja en 2–3 s."
+   ],
+   "avoid": [
+    "No arquees la lumbar para subir: si la espalda se separa del respaldo, sobra peso.",
+    "Si notas pinchazo al bajar, no pases de la altura de las orejas.",
+    "Dos series de aproximación antes de la primera serie, como ya haces."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "press con mancuernas sentado con respaldo vertical",
+    "press landmine",
+    "press Arnold"
+   ]
+  },
+  "remo-pecho": {
+   "tag": "Día 2 · Ej. 4 (bloque 1–4) · Día 3 · Ej. 4 (bloque 1–4) · 3 × 10–12 reps · RIR 1",
+   "title": "Remo sentado en máquina",
+   "how": [
+    "Ajusta el asiento para que las asas queden a la altura del pecho; pecho bien apoyado.",
+    "Inicia el movimiento llevando las escápulas hacia atrás.",
+    "Tira con los codos hacia la cadera, cerca del cuerpo, y aguanta 1 s.",
+    "Vuelve controlando y deja que las escápulas se separen al final."
+   ],
+   "avoid": [
+    "Si despegas el pecho del apoyo, estás usando impulso: baja el peso.",
+    "No subas los hombros hacia las orejas.",
+    "El apoyo descarga la lumbar: es tu remo más seguro, aprovéchalo."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "remo con mancuernas tumbado en banco inclinado",
+    "remo con mancuerna a un brazo apoyado",
+    "remo en polea baja sentado"
+   ]
+  },
+  "triceps-cabeza": {
+   "tag": "Día 3 · Ej. 9 (↔ 7, 8) · 2 × 10–12 reps · RIR 1",
+   "title": "Extensión de tríceps por encima de la cabeza en polea",
+   "how": [
+    "De espaldas a la polea, cuerda por detrás de la cabeza y un pie adelantado.",
+    "Tronco ligeramente inclinado, abdomen firme y costillas abajo.",
+    "Codos apuntando al frente y quietos; extiende hasta estirar los brazos por delante de la cabeza.",
+    "Vuelve en 2–3 s hasta notar estiramiento en el tríceps."
+   ],
+   "avoid": [
+    "No arquees la lumbar al extender: el pie adelantado y el abdomen firme lo evitan.",
+    "Codos cerca de la cabeza; si se abren, sobra peso.",
+    "Si molesta el hombro en el estiramiento, acorta el recorrido."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "extensión por encima de la cabeza con mancuerna",
+    "press francés con mancuernas",
+    "extensión en polea alta"
+   ]
+  },
+  "triceps": {
+   "tag": "Día 2 · Ej. 8 (↔ 6, 7) · 2 × 10–12 reps · RIR 1 · Después de los presses",
+   "title": "Extensión de tríceps en polea (pushdown)",
+   "how": [
+    "Polea alta con barra o cuerda; tronco ligeramente inclinado y abdomen firme.",
+    "Codos pegados al costado y quietos durante toda la serie.",
+    "Extiende hasta abajo y aguanta 1 s; con cuerda, separa los extremos al final.",
+    "Sube controlando hasta que el antebrazo pase de la horizontal."
+   ],
+   "avoid": [
+    "Solo se mueve el antebrazo: si los codos suben y bajan, sobra peso.",
+    "No te eches encima del agarre con el peso del cuerpo.",
+    "Si molesta el codo, cambia a cuerda o barra en V."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "extensión con cuerda",
+    "extensión por encima de la cabeza con mancuerna",
+    "fondos en banco"
+   ]
+  },
+  "y-raise": {
+   "tag": "Día 2 · Ej. 9 (tras el press de hombro) · 2 × 15–20 reps · RIR 2",
+   "title": "Y-raise con apoyo en pecho (mancuernas)",
+   "how": [
+    "Boca abajo en un banco inclinado a 30–45°, pecho apoyado y una mancuerna ligera en cada mano.",
+    "Antes de subir, lleva los hombros hacia abajo y atrás.",
+    "Sube los brazos estirados en diagonal formando una «Y», con los pulgares hacia arriba.",
+    "Llega a la altura de la cabeza, aguanta 1 s y baja en 3 s."
+   ],
+   "avoid": [
+    "Si los hombros suben hacia las orejas, sobra peso: debe trabajar el trapecio inferior.",
+    "Pulgares arriba: es la posición más segura para el hombro.",
+    "El pecho no se despega del banco; sin impulso de la lumbar."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "Y-raise en polea baja",
+    "Y-raise tumbado en el suelo sin peso",
+    "Y-raise con banda"
+   ]
+  },
+  "plancha-lateral": {
+   "tag": "Cardio + core · Ej. 3 (bloque 2–5) · 3 × 30 s por lado · 45 s de descanso",
+   "title": "Plancha lateral",
+   "how": [
+    "De lado, antebrazo bajo el hombro y piernas estiradas, un pie delante del otro.",
+    "Eleva la cadera hasta formar una línea recta de la cabeza a los pies.",
+    "Empuja el suelo con el antebrazo para no hundirte en el hombro.",
+    "Respira con normalidad y mantén 30 s; después, cambia de lado."
+   ],
+   "avoid": [
+    "La cadera no cae ni se va hacia atrás.",
+    "Codo justo debajo del hombro para no cargar la articulación.",
+    "Si cuesta mantener la línea, apoya las rodillas."
+   ],
+   "altLabel": "Alternativas",
+   "alts": [
+    "plancha lateral con las rodillas apoyadas (más fácil)",
+    "paseo con una sola mancuerna (suitcase carry) si estás en el gimnasio"
+   ]
+  },
+  "bird-dog": {
+   "tag": "Cardio + core · Ej. 4 (bloque 2–5) · 3 × 20 · 45 s de descanso",
+   "title": "Bird-dog",
+   "how": [
+    "A cuatro patas: manos bajo los hombros, rodillas bajo las caderas y espalda neutra.",
+    "Aprieta un poco el abdomen, como si fueran a darte un toque en la tripa.",
+    "Estira a la vez un brazo y la pierna contraria hasta la línea del cuerpo y aguanta 2–3 s.",
+    "Vuelve despacio y cambia de lado."
+   ],
+   "avoid": [
+    "La pierna no sube por encima de la cadera: si la lumbar se arquea, te pasas.",
+    "La pelvis no gira: imagina un vaso de agua apoyado en la zona lumbar.",
+    "Despacio: si va rápido, deja de trabajar el control."
+   ],
+   "altLabel": "Alternativas",
+   "alts": [
+    "moviendo solo el brazo o solo la pierna (más fácil)",
+    "tocando codo y rodilla bajo el cuerpo entre repeticiones (más difícil)"
+   ]
+  },
+  "pull-through": {
+   "tag": "Día 1 · Ej. 4 (fijo) · 2 × 12–15 reps · RIR 2 · Calentamiento obligatorio",
+   "title": "Pull-through en polea baja con cuerda",
+   "how": [
+    "Polea baja con cuerda. De espaldas a la polea, coge la cuerda entre las piernas y da 2–3 pasos adelante hasta que el peso se despegue.",
+    "Pies algo más abiertos que las caderas y rodillas ligeramente flexionadas; espalda neutra y abdomen firme.",
+    "Lleva la cadera hacia atrás, dejando que la cuerda pase entre las piernas, hasta notar tensión en los isquios.",
+    "Vuelve llevando la cadera adelante y aprieta el glúteo 1 s arriba, sin echarte hacia atrás."
+   ],
+   "avoid": [
+    "Espalda neutra siempre: el recorrido acaba donde la espalda empezaría a redondearse.",
+    "Arriba terminas con el glúteo, no arqueando la lumbar: costillas abajo.",
+    "Si la polea te arrastra hacia atrás, sobra peso. Nunca al fallo."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "peso muerto rumano con mancuernas (el anterior), solo sin molestias lumbares: espalda neutra y nunca al fallo",
+    "curl femoral tumbado",
+    "puente de glúteo en el suelo con disco"
+   ]
+  },
+  "press-inclinado-maquina": {
+   "tag": "Día 2 · Ej. 1 (bloque 1–4) · 3 × 8–10 reps · RIR 1 (RIR 2 las primeras sesiones) · 2 series de aproximación",
+   "title": "Press inclinado en máquina",
+   "how": [
+    "Ajusta el asiento para que las asas queden a la altura de la parte alta del pecho, justo por debajo de la clavícula.",
+    "Espalda y glúteos apoyados, escápulas juntas y abajo, pecho alto y pies firmes en el suelo.",
+    "Empuja hacia arriba y algo hacia delante, con los codos a 45–60° del tronco, sin bloquearlos de golpe.",
+    "Vuelve en 2–3 s hasta notar estiramiento en el pecho, sin que las placas descansen."
+   ],
+   "avoid": [
+    "La lumbar no se despega del respaldo: si arqueas para empujar, sobra peso.",
+    "Si el asiento está bajo, empujas con el hombro y no con el pecho: revisa la altura cada vez.",
+    "Los hombros no se adelantan al final del empuje: escápulas fijas contra el respaldo."
+   ],
+   "altLabel": "Si está ocupado",
+   "alts": [
+    "press inclinado con mancuernas (el anterior): súbelas y bájalas apoyándolas en los muslos",
+    "press inclinado en Multipower",
+    "flexiones con los pies elevados"
+   ]
+  },
+  "cardio": {
+   "tag": "Cardio + core · Ej. 1 (primero) · 10–15 min",
+   "title": "Cardio sin impacto",
+   "how": [
+    "Elíptica, bici estática (mejor reclinada, con respaldo, si la hay) o caminar rápido; en cinta, con algo de inclinación.",
+    "Ritmo moderado: puedes hablar con frases cortas, pero no cantar.",
+    "Empieza 2–3 min suave y sube el ritmo poco a poco.",
+    "Termina con 1–2 min suaves antes del core."
+   ],
+   "avoid": [
+    "En la elíptica, tronco erguido y sin descargar el peso en los brazos.",
+    "En la bici, sillín a la altura que deja la pierna casi estirada abajo, sin redondear la espalda.",
+    "Si al acabar notas rigidez lumbar, baja la intensidad antes que el tiempo."
+   ],
+   "altLabel": "Alternativas",
+   "alts": [
+    "comba (la anterior): 15 × 40 s con 20 s de descanso, solo sin molestias lumbares",
+    "natación"
+   ]
+  },
+  "plancha-frontal": {
+   "tag": "Cardio + core · Ej. 5 (bloque 2–5) · 2 × 25 s · 45 s de descanso",
+   "title": "Plancha frontal",
+   "how": [
+    "Antebrazos en el suelo con los codos bajo los hombros; piernas estiradas y pies a la anchura de las caderas.",
+    "Aprieta glúteos y abdomen y lleva las costillas hacia abajo: cuerpo en línea de la cabeza a los talones.",
+    "Empuja el suelo con los antebrazos para no hundirte entre los hombros.",
+    "Respira con normalidad y mantén la posición."
+   ],
+   "avoid": [
+    "La cadera no se hunde: si la lumbar se arquea, para la serie.",
+    "Tampoco subas la cadera para descansar.",
+    "Si cuesta mantener la línea, apoya las rodillas o acorta el tiempo."
+   ],
+   "altLabel": "Alternativas",
+   "alts": [
+    "plancha frontal con las rodillas apoyadas (más fácil)",
+    "hollow rock (el anterior), 2 × 25 s, solo sin molestias lumbares"
+   ]
+  }
+ },
+ "DAYS": {
+  "piernas": {
+   "n": "1",
+   "label": "Piernas",
+   "title": "Piernas",
+   "c": "p1",
+   "on": "on1",
+   "meta": "Día 1 · 7 ejercicios · ~65–75 min",
+   "note": "El día con más carga lumbar: series de aproximación en prensa, hip thrust y pull-through.",
+   "time": {
+    "E": "unos 30 min",
+    "I": "unos 45–50 min",
+    "P": "si te sobra tiempo"
+   },
+   "pick": {
+    "E": "30 min",
+    "I": "45 min",
+    "P": "Más"
+   },
+   "rows": [
+    [
+     1,
+     "curl-femoral",
+     "Curl femoral sentado",
+     "3 × 10–12",
+     "Fijo",
+     "E"
+    ],
+    [
+     2,
+     "prensa",
+     "Prensa horizontal",
+     "3 × 8–10",
+     "↔ 3",
+     "E"
+    ],
+    [
+     3,
+     "hip-thrust",
+     "Hip thrust en máquina",
+     "3 × 10–12",
+     "↔ 2",
+     "E"
+    ],
+    [
+     4,
+     "pull-through",
+     "Pull-through en polea",
+     "2 × 12–15",
+     "Fijo",
+     "I"
+    ],
+    [
+     5,
+     "ext-cuad",
+     "Extensión de cuádriceps",
+     "3 × 12–15",
+     "↔ 6, 7",
+     "I"
+    ],
+    [
+     6,
+     "abduccion",
+     "Abducción de cadera",
+     "2 × 15–20",
+     "↔ 5, 7",
+     "P"
+    ],
+    [
+     7,
+     "aduccion",
+     "Aducción de cadera",
+     "2 × 15–20",
+     "↔ 5, 6",
+     "P"
+    ]
+   ],
+   "ss": {
+    "6": "Con la aducción (7), solo si es una máquina doble.",
+    "7": "Con la abducción (6), solo si es una máquina doble."
+   }
+  },
+  "torso": {
+   "n": "2",
+   "label": "Torso",
+   "title": "Torso + Hombro",
+   "c": "p2",
+   "on": "on2",
+   "meta": "Día 2 · 10 ejercicios · ~65–75 min",
+   "note": "Escápulas atrás y abajo en todos los empujes y tirones. Los cuatro primeros alternan empuje y tirón.",
+   "time": {
+    "E": "unos 30 min",
+    "I": "unos 45–50 min",
+    "P": "si te sobra tiempo"
+   },
+   "pick": {
+    "E": "30 min",
+    "I": "45 min",
+    "P": "Más"
+   },
+   "rows": [
+    [
+     1,
+     "press-inclinado-maquina",
+     "Press inclinado en máquina",
+     "3 × 8–10",
+     "Bloque 1–4",
+     "E"
+    ],
+    [
+     2,
+     "jalon",
+     "Jalón al pecho",
+     "3 × 8–10",
+     "Bloque 1–4",
+     "E"
+    ],
+    [
+     3,
+     "press-hombro",
+     "Press de hombro en máquina",
+     "2 × 8–10",
+     "Bloque 1–4",
+     "I"
+    ],
+    [
+     4,
+     "remo-pecho",
+     "Remo sentado en máquina",
+     "3 × 10–12",
+     "Bloque 1–4",
+     "E"
+    ],
+    [
+     5,
+     "pec-deck",
+     "Aperturas en máquina",
+     "2 × 12–15",
+     "Tras el 1",
+     "P"
+    ],
+    [
+     6,
+     "laterales",
+     "Laterales en polea",
+     "2 × 12–15",
+     "↔ 7, 8",
+     "I"
+    ],
+    [
+     7,
+     "curl-biceps",
+     "Curl inclinado o en polea",
+     "2 × 10–12",
+     "↔ 6, 8",
+     "P"
+    ],
+    [
+     8,
+     "triceps",
+     "Tríceps en polea (pushdown)",
+     "2 × 10–12",
+     "↔ 6, 7",
+     "P"
+    ],
+    [
+     9,
+     "y-raise",
+     "Y-raise con apoyo en pecho",
+     "2 × 15–20",
+     "Tras el 3",
+     "P"
+    ],
+    [
+     10,
+     "face-pull",
+     "Face pull",
+     "2 × 15–20",
+     "Tras el 3",
+     "I"
+    ]
+   ],
+   "ss": {
+    "5": "Con las laterales (6), haciéndolas con mancuernas de pie: máquina + mancuernas.",
+    "6": "Con las aperturas (5): en ese caso, laterales con mancuernas de pie.",
+    "7": "Con el pushdown (8), solo la semana del curl en polea: misma polea, cambiando la altura.",
+    "8": "Con el curl en polea por detrás (7): misma polea, cambiando la altura.",
+    "9": "Con el face pull (10), haciendo el Y-raise en polea baja: misma polea.",
+    "10": "Con el Y-raise en polea baja (9): misma polea, cambiando la altura."
+   }
+  },
+  "fullbody": {
+   "n": "3",
+   "label": "Full Body",
+   "title": "Full Body + Brazos",
+   "c": "p3",
+   "on": "on3",
+   "meta": "Día 3 · 10 ejercicios · ~75–80 min (~70–75 con superseries)",
+   "note": "La sesión más flexible. El remo sentado en máquina, el mismo del Día 2, lleva el remo a 6 series por semana.",
+   "time": {
+    "E": "unos 30 min",
+    "I": "unos 45–50 min",
+    "P": "si te sobra tiempo"
+   },
+   "pick": {
+    "E": "30 min",
+    "I": "45 min",
+    "P": "Más"
+   },
+   "rows": [
+    [
+     1,
+     "press-banca",
+     "Press de pecho en máquina",
+     "3 × 8–10",
+     "Bloque 1–4",
+     "E"
+    ],
+    [
+     2,
+     "prensa",
+     "Prensa horizontal",
+     "3 × 8–10",
+     "Bloque 1–4",
+     "E"
+    ],
+    [
+     3,
+     "jalon",
+     "Jalón, agarre cerrado",
+     "3 × 10–12",
+     "Bloque 1–4",
+     "I"
+    ],
+    [
+     4,
+     "remo-pecho",
+     "Remo sentado en máquina",
+     "3 × 10–12",
+     "Bloque 1–4",
+     "E"
+    ],
+    [
+     5,
+     "curl-femoral",
+     "Curl femoral sentado",
+     "2 × 12–15",
+     "↔ 6",
+     "P"
+    ],
+    [
+     6,
+     "hip-thrust",
+     "Hip thrust en máquina",
+     "2 × 10–12",
+     "↔ 5",
+     "I"
+    ],
+    [
+     7,
+     "laterales",
+     "Laterales en polea",
+     "3 × 12–15",
+     "↔ 8, 9",
+     "P"
+    ],
+    [
+     8,
+     "martillo",
+     "Curl martillo",
+     "2 × 10–12",
+     "↔ 7, 9",
+     "P"
+    ],
+    [
+     9,
+     "triceps-cabeza",
+     "Tríceps sobre la cabeza en polea",
+     "2 × 10–12",
+     "↔ 7, 8",
+     "P"
+    ],
+    [
+     10,
+     "face-pull",
+     "Face pull",
+     "2 × 15–20",
+     "Tras el 7",
+     "I"
+    ]
+   ],
+   "ss": {
+    "7": "Con el face pull (10): misma polea, laterales abajo y face pull a la altura de los ojos.",
+    "8": "Con el tríceps sobre la cabeza (9): polea + mancuernas, de pie junto a la polea.",
+    "9": "Con el curl martillo (8): polea + mancuernas, de pie junto a la polea.",
+    "10": "Con las laterales en polea (7): misma polea, cambiando la altura."
+   }
+  },
+  "core": {
+   "n": "C",
+   "label": "Core",
+   "title": "Cardio + core",
+   "c": "p4",
+   "on": "on4",
+   "meta": "2 días intermedios · ~30 min",
+   "note": "El core va en estos días y no al final del gimnasio, para no alargar las sesiones ni llegar con el abdomen cansado a los ejercicios con carga. Cardio sin impacto, sin saltos, para no castigar los discos.",
+   "time": {
+    "E": "unos 10 min",
+    "I": "unos 25 min",
+    "P": "si te sobra tiempo (30 min en total)"
+   },
+   "pick": {
+    "E": "10 min",
+    "I": "25 min",
+    "P": "30 min"
+   },
+   "rows": [
+    [
+     1,
+     "cardio",
+     "Cardio sin impacto",
+     "10–15 min · elíptica, bici o caminar",
+     "Primero",
+     "I"
+    ],
+    [
+     2,
+     "dead-bug",
+     "Dead bug",
+     "3 × 20 en total · 45 s de descanso",
+     "Bloque 2–5",
+     "I"
+    ],
+    [
+     3,
+     "plancha-lateral",
+     "Plancha lateral",
+     "3 × 30 s por lado · 45 s de descanso",
+     "Bloque 2–5",
+     "E"
+    ],
+    [
+     4,
+     "bird-dog",
+     "Bird-dog",
+     "3 × 20 · 45 s de descanso",
+     "Bloque 2–5",
+     "E"
+    ],
+    [
+     5,
+     "plancha-frontal",
+     "Plancha frontal",
+     "2 × 25 s · 45 s de descanso",
+     "Bloque 2–5",
+     "P"
+    ]
+   ],
+   "ss": {}
+  }
+ }
+}
+</script>
+
+<!-- ===== CÓDIGO (lleva huella en la CSP) ===== -->
+<script>
+(function () {
+"use strict";
+
+// 1. Protección contra que otra web meta la app dentro de un marco (clickjacking).
+//    Mientras no se confirme que la app está sola en la pestaña, el CSS la mantiene oculta.
+if (window.top !== window.self) {
+  try { window.top.location.replace(window.location.href); } catch (e) { /* el navegador lo bloquea: la app sigue oculta */ }
+  return;
+}
+document.documentElement.classList.add("ok");
+
+// 2. Contenido (fichas y días): está en el bloque de datos JSON con id «datos».
+//    Es solo datos: se lee con JSON.parse y se muestra siempre como texto.
+const DATA = JSON.parse(document.getElementById("datos").textContent);
+const EX = DATA.EX, DAYS = DATA.DAYS;
+const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+// 3. Claves propias de localStorage (prefijo del nombre antiguo de esta misma app).
+//    La app no lee ni recorre ninguna otra clave del dominio.
+const KEY = { tiempo: "tecnica-gym:tiempo", tema: "tecnica-gym:tema", pestana: "tecnica-gym:pestana" };
+function store(key, val) {
+  try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); }
+  catch (e) { return null; }
+}
+
+// 4. Construcción de la página con el DOM (sin innerHTML): todo texto entra como texto.
+function safeHref(u) {
+  try { const url = new URL(u, location.href); return ["http:", "https:", "mailto:"].includes(url.protocol) ? url.href : "#"; }
+  catch (e) { return "#"; }
+}
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k === "text") el.textContent = v;
+    else if (k.startsWith("on")) { if (typeof v === "function") el.addEventListener(k.slice(2), v); }
+    else if (k === "href") el.setAttribute("href", safeHref(v));
+    else el.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+function chev() {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  for (const [k, v] of Object.entries({ class: "chev", viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.5", "aria-hidden": "true" })) svg.setAttribute(k, v);
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", "M6 9l6 6 6-6"); svg.append(p);
+  return svg;
+}
+
+const ORDER_HELP = {
+  "Fijo": "No cambies este ejercicio de sitio.",
+  "Primero": "Siempre al empezar.",
+  "Después": "Siempre después del cardio.",
+  "Al final": "Siempre el último.",
+};
+function orderHelp(o) {
+  o = String(o);
+  if (has(ORDER_HELP, o)) return ORDER_HELP[o];
+  if (o.startsWith("↔")) return "Puedes intercambiarlo con el " + o.slice(1).trim().replace(", ", " o el ") + " si la máquina está ocupada.";
+  if (o.startsWith("Bloque")) return "Orden libre dentro del " + o.toLowerCase() + ".";
+  if (o.startsWith("Tras")) return "Siempre después del ejercicio " + o.replace("Tras el ", "") + ".";
+  return "";
+}
+
+const TABS = ["piernas", "torso", "fullbody", "core", "guia"];
+const PRIO = { E: "Esencial", I: "Importante", P: "Prescindible" };
+const LEVELS = ["E", "I", "P"];
+
+function renderPlates(active) {
+  const el = document.getElementById("plates");
+  el.replaceChildren(...TABS.map(k => {
+    const d = has(DAYS, k) ? DAYS[k] : null;
+    return h("button", { class: "plate", role: "tab", "data-k": k, "aria-selected": String(k === active), "aria-controls": "main", id: "tab-" + k, onclick: () => go(k) },
+      h("span", { class: "disc", "aria-hidden": "true", text: d ? d.n : "i" }),
+      h("span", { class: "plate-label", text: d ? d.label : "Guía" }));
+  }));
+}
+
+// Tiempo elegido: se recuerda 4 horas (lo que dura un día de entrenamiento) y después vuelve a «todo».
+function getLevel() {
+  try {
+    const o = JSON.parse(store(KEY.tiempo) || "null");
+    if (o && typeof o === "object" && LEVELS.includes(o.v) && typeof o.t === "number" && Date.now() - o.t < 4 * 3600e3) return o.v;
+  } catch (e) { /* valor dañado: se ignora */ }
+  return "P";
+}
+function setLevel(v) { if (LEVELS.includes(v)) store(KEY.tiempo, JSON.stringify({ v, t: Date.now() })); }
+
+function timePick(d, lv, k) {
+  const hidden = d.rows.filter(r => LEVELS.indexOf(r[5]) > LEVELS.indexOf(lv)).length;
+  const shown = { E: "Solo los esenciales", I: "Esenciales e importantes", P: "Todos los ejercicios" }[lv];
+  const pick = v => () => { setLevel(v); renderDay(k); };
+  const cap = h("p", { class: "time-cap", "aria-live": "polite" });
+  if (hidden) cap.append(`${shown} · ${hidden} oculto${hidden > 1 ? "s" : ""}. `, h("button", { type: "button", onclick: pick("P"), text: "Ver todos" }));
+  else cap.append(`${shown}.`);
+  return [
+    h("div", { class: "time-pick", role: "group", "aria-label": "Tiempo que tienes hoy" },
+      LEVELS.map(v => h("button", { type: "button", "aria-pressed": String(v === lv), onclick: pick(v), text: d.pick[v] }))),
+    cap,
+  ];
+}
+function legend(d) {
+  const li = (lv, label, t) => h("li", null, h("span", { class: "dot " + lv, "aria-hidden": "true" }), `${label}: ${t}`);
+  return h("ul", { class: "prio-legend", "aria-label": "Prioridad según el tiempo" },
+    li("E", "Esenciales", d.time.E), li("I", "+ Importantes", d.time.I), li("P", "+ Prescindibles", d.time.P));
+}
+
+// Ejercicios con banco regulable: abren la app Nivel con el ángulo objetivo.
+// Solo se envían el nombre del ejercicio y los ángulos (nada guardado en el navegador).
+const BENCH = {
+  "curl-biceps": { name: "Curl inclinado con mancuernas", min: 45, max: 60 },
+  "y-raise": { name: "Y-raise con apoyo en pecho", min: 30, max: 45 },
+};
+function benchLink(id) {
+  if (!has(BENCH, id)) return null;
+  const b = BENCH[id];
+  const q = new URLSearchParams({ ej: b.name, min: b.min, max: b.max });
+  return h("a", { class: "bench-link", href: "../nivel/?" + q, text: `📐 Medir el banco · ${b.min}–${b.max}°` });
+}
+
+function renderDay(k) {
+  const d = DAYS[k];
+  const m = document.getElementById("main");
+  if (/^p\d$/.test(d.c)) m.style.setProperty("--accent", `var(--${d.c})`);
+  if (/^on\d$/.test(d.on)) m.style.setProperty("--accent-on", `var(--${d.on})`);
+  const lv = getLevel();
+  const rows = d.rows.filter(r => LEVELS.indexOf(r[5]) <= LEVELS.indexOf(lv)).map(([n, id, name, sets, ord, pr]) => {
+    const prio = has(PRIO, pr) ? pr : "P";
+    const head = () => [
+      h("span", { class: "num", "aria-hidden": "true", text: n }),
+      h("span", { class: "ex-name" }, name,
+        h("span", { class: "ex-sets" }, h("span", { class: "dot " + prio, "aria-hidden": "true" }), h("span", { class: "prio-word", text: PRIO[prio] }), " · " + sets)),
+      h("span", { class: "chip" + (ord === "Fijo" ? " fixed" : ""), text: ord }),
+      chev(),
+    ];
+    if (!id || !has(EX, id)) return h("div", { class: "ex plain" }, h("div", { class: "plain-row" }, head()));
+    const e = EX[id];
+    const ss = has(d.ss, String(n)) ? h("div", { class: "ss" }, h("b", { text: "Superserie opcional" }), " · " + d.ss[n]) : null;
+    const det = h("details", { class: "ex", id: `${k}-${id}`, "data-id": id },
+      h("summary", null, head()),
+      h("div", { class: "card" },
+        h("p", { class: "tagline", text: e.title }),
+        benchLink(id),
+        h("h3", { text: "Cómo hacerlo" }),
+        h("ol", { class: "how" }, e.how.map(x => h("li", { text: x }))),
+        h("h3", { text: "Evita lesiones" }),
+        h("ul", { class: "avoid" }, e.avoid.map(x => h("li", { text: x }))),
+        h("h3", { text: e.altLabel || "Si está ocupado" }),
+        h("ul", { class: "alts" }, e.alts.map(x => h("li", { text: String(x).charAt(0).toUpperCase() + String(x).slice(1) }))),
+        ss,
+        h("p", { class: "order-help" }, h("b", { text: "Orden:" }), " " + orderHelp(ord))));
+    det.addEventListener("toggle", () => {
+      if (det.open) history.replaceState(null, "", `#${k}/${id}`);
+      else if (location.hash.startsWith(`#${k}/${id}`)) history.replaceState(null, "", `#${k}`);
+    });
+    return det;
+  });
+  m.replaceChildren(h("section", { "aria-labelledby": "tab-" + k },
+    h("div", { class: "day-head" },
+      h("h1", { text: d.title }), h("p", { class: "day-meta", text: d.meta }), h("p", { class: "day-note", text: d.note }),
+      timePick(d, lv, k), legend(d)),
+    rows));
+}
+
+function renderGuide() {
+  const m = document.getElementById("main");
+  m.style.removeProperty("--accent");
+  m.replaceChildren(document.getElementById("tpl-guia").content.cloneNode(true));
   document.getElementById("theme").addEventListener("click", toggleTheme);
 }
 
-function store(key, val){ try{ if (val===undefined) return localStorage.getItem(key); localStorage.setItem(key,val); }catch(e){ return null; } }
-function toggleTheme(){
-  const cur = document.documentElement.dataset.theme ||
-    (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next; store("tecnica-gym:tema", next);
+  document.documentElement.dataset.theme = next; store(KEY.tema, next);
 }
 
-function go(k, exId){
+function go(k, exId) {
   if (!TABS.includes(k)) k = "piernas";
+  if (typeof exId !== "string" || !/^[a-z0-9-]{1,40}$/.test(exId) || !has(EX, exId)) exId = "";
   renderPlates(k);
   if (k === "guia") renderGuide(); else renderDay(k);
-  store("tecnica-gym:pestana", k);
+  store(KEY.pestana, k);
   const hash = exId ? `#${k}/${exId}` : `#${k}`;
   if (location.hash !== hash) history.replaceState(null, "", hash);
-  if (exId){
+  if (exId) {
     let det = document.getElementById(`${k}-${exId}`);
-    if (!det && k !== "guia" && DAYS[k].rows.some(r => r[1] === exId)){ setLevel("P"); renderDay(k); det = document.getElementById(`${k}-${exId}`); }
-    if (det){ det.open = true; det.scrollIntoView({block:"start"}); }
-  } else window.scrollTo(0,0);
+    if (!det && k !== "guia" && DAYS[k].rows.some(r => r[1] === exId)) { setLevel("P"); renderDay(k); det = document.getElementById(`${k}-${exId}`); }
+    if (det) { det.open = true; det.scrollIntoView({ block: "start" }); }
+  } else window.scrollTo(0, 0);
+}
+function fromHash() {
+  let raw = "";
+  try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = ""; }
+  const [k, id] = raw.split("/");
+  return [k, id];
 }
 
-(function init(){
-  const t = store("tecnica-gym:tema"); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-  const [k, id] = location.hash.slice(1).split("/");
-  go(k || store("tecnica-gym:pestana") || "piernas", id);
-  window.addEventListener("hashchange", () => { const [k2,id2] = location.hash.slice(1).split("/"); go(k2,id2); });
-  // Modo sin conexión (solo afecta a esta app, no a las demás del mismo dominio).
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(()=>{});
+const t = store(KEY.tema); if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+const [k0, id0] = fromHash();
+go(k0 || store(KEY.pestana) || "piernas", id0);
+window.addEventListener("hashchange", () => { const [k, id] = fromHash(); go(k, id); });
+// Modo sin conexión (solo afecta a esta app, no a las demás del mismo dominio).
+// Con Trusted Types activo, la dirección del service worker pasa por una política que solo admite «sw.js».
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  let swUrl = "sw.js";
+  try {
+    if (window.trustedTypes && trustedTypes.createPolicy) swUrl = trustedTypes.createPolicy("rutina-sw", {
+      createScriptURL: u => { if (u === "sw.js") return u; throw new TypeError("Dirección de service worker no permitida"); },
+    }).createScriptURL("sw.js");
+  } catch (e) { /* sin Trusted Types: se usa el texto tal cual */ }
+  navigator.serviceWorker.register(swUrl, { scope: "./", updateViaCache: "none" }).catch(() => {});
+}
 })();
 </script>
 </body>
